@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["tfwr*"]
+
+[project]
+name = "tfwr"
+version = "0.1.0"
+description = "The Farmer Was Replaced() Simulator"
+requires-python = ">=3.10"
+dependencies = ["typing-extensions"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]

@@ -1,4 +1,5 @@
 import json
+import os
 from enum import Enum
 
 ###########################
@@ -148,7 +149,8 @@ Companion = tuple[Entities, int, int]
 
 def _load_costs() -> dict[Unlocks, list[dict[Items, int]]]:
     _costs = {}
-    with open("tfwr/unlock_costs.json") as f:
+    costs_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "unlock_costs.json")
+    with open(costs_path) as f:
         _costs = json.loads(f.read())
     unlock_costs = {}
     for str_unlock, str_cost_list in _costs.items():

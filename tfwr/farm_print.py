@@ -40,9 +40,9 @@ def print_entities_internal(farm: Farm) -> None:
             if tile.entity:
                 new_entity = tile.entity.name.center(longest[x]) + f"{VBAR}"
             else:
-                new_grounds = "None".center(longest[x]) + f"{VBAR}"
+                new_entity = "None".center(longest[x]) + f"{VBAR}"
             if tile.coords == (farm.x, farm.y):
-                new_grounds = new_grounds.upper()
+                new_entity = new_entity.upper()
             str += new_entity
         print(str)
         if y == 0:

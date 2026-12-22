@@ -1,4 +1,5 @@
-from tfwr.common import East, North, South, West
+"""Shared helpers for The Farmer Was Replaced() Simulator tests."""
+
 from tfwr.sim import *
 
 
@@ -15,8 +16,10 @@ def goto(x, y=None) -> None:
         move(South)
 
 
-def test_config(size) -> None:
-    config_unlock_all()
+def setup_config(size) -> None:
+    all_unlocks = {k: UNLOCK_COUNTS[k] for k in UNLOCK_COUNTS}
+    all_unlocks[Unlocks.Polyculture] = 0  # disabled to ensure consistent test results
+    config_set_unlocks(all_unlocks)
     resources = {x: 10**9 for x in Items}
     config_set_items(resources)
     set_world_size(size)

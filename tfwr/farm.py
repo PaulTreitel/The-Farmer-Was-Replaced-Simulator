@@ -139,11 +139,11 @@ class Farm:
             return
         elif hat == Hats.Dinosaur_Hat:
             self._spawn_dino()
-        if hat == Hats.Top_Hat and self.unlocks[Unlocks.Top_Hat] == 0:
+        elif hat == Hats.Top_Hat and self.unlocks[Unlocks.Top_Hat] == 0:
             top_hat_req = f"[WARNING] {hat} requires Unlocks.Top_Hat"
             self._send_warning(top_hat_req)
             return
-        if self.hat == Hats.Dinosaur_Hat:
+        elif self.hat == Hats.Dinosaur_Hat:
             self.harvester.dinosaur_harvest()
         self.hat = hat
 

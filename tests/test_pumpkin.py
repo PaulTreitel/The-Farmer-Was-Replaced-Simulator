@@ -1,35 +1,41 @@
-import tests.test_utils as utility
-from tfwr.common import East, North, South, West  # noqa: F401
+"""Test pumpkin planting and merging."""
+
+from tests.test_utils import setup_config
+from tfwr.common import East, North
 from tfwr.sim import *
 
+HARVEST_PER_TILE = 512
 
-# Test predates timing/growth functionality
-def plant_pumpkin() -> None:
-    utility.test_config(8)
-    for i in range(8):
-        for j in range(8):
+
+def test_pumpkin_plant():
+    setup_config(8)
+
+    # Plant pumpkins on every tile using the original spiral pattern
+    for _ in range(8):
+        for _ in range(8):
             till()
             plant(Entities.Pumpkin)
             move(East)
-        move(West)
-        move(West)
         move(North)
 
 
-# Test postdates timing/growth functionality
-def p_test() -> None:
-    config_unlock_all()
-    config_set_items({item: 10**7 for item in Items})
-    for i in range(5):
-        for j in range(get_world_size()):
-            for k in range(get_world_size()):
+def test_pumpkin_merge():
+    setup_config(32)
+    TILE_COUNT = 32 * 32
+    before = num_items(Items.Pumpkin)
+
+    # Plant pumpkins over multiple passes to trigger merging
+    count = 0
+    while count != get_world_size() ** 2:
+        count = 0
+        for _ in range(get_world_size()):
+            for _ in range(get_world_size()):
                 if get_ground_type() != Grounds.Soil:
                     till()
                 plant(Entities.Pumpkin)
+                if can_harvest():
+                    count += 1
                 move(East)
             move(North)
-        print_pumpkins()
-        print("\n\n")
-
-
-p_test()
+    harvest()
+    assert num_items(Items.Pumpkin) == before + HARVEST_PER_TILE * 6 * TILE_COUNT

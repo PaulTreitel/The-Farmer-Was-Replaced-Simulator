@@ -1,11 +1,13 @@
-import tests.test_utils as utility
+"""Test dinosaur hat mechanics and collision movement."""
+
+import tfwr.sim
+from tests.test_utils import goto, setup_config
 from tfwr.common import East, North, South, West
 from tfwr.sim import *
-from tfwr.sim import _farm
 
 
-def test_hat() -> None:
-    utility.test_config(9)
+def test_hat():
+    setup_config(9)
     base_bones = num_items(Items.Bone)
     change_hat(Hats.Dinosaur_Hat)
     change_hat(Hats.Top_Hat)
@@ -13,31 +15,30 @@ def test_hat() -> None:
     change_hat(Hats.Dinosaur_Hat)
 
 
-def test_harvest() -> None:
+def test_harvest():
+    setup_config(8)
+    change_hat(Hats.Dinosaur_Hat)
     base_bones = num_items(Items.Bone)
-    next = measure()
-    utility.test_config(8)
-    for i in range(4):
-        utility.goto(next)
-        print(get_time())
-        next = measure()
-        print(next)
-        print_entities()
-        print("\n")
-        change_hat(Hats.Top_Hat)
-        assert num_items(Items.Bone) == base_bones + 32 * 4**2
-        print_entities()
+    tfwr.sim._farm.data["next apple coords"] = (1, 1)
+    next_coords = measure()
+    for i in range(3):
+        goto(next_coords)
+        tfwr.sim._farm.data["next apple coords"] = (i + 1, i + 1)
+        next_coords = measure()
+    move(East)
+    change_hat(Hats.Top_Hat)
+    assert num_items(Items.Bone) == base_bones + 32 * 3**2
 
 
-def test_collision() -> None:
-    utility.test_config(16)
+def test_collision():
+    setup_config(16)
     change_hat(Hats.Dinosaur_Hat)
     assert not can_move(West)
     assert not can_move(South)
-    _farm.data["next apple coords"] = (1, 0)
+    tfwr.sim._farm.data["next apple coords"] = (1, 0)
     move(East)
     for i in range(1, 13):
-        _farm.data["next apple coords"] = (1, i)
+        tfwr.sim._farm.data["next apple coords"] = (1, i)
         move(North)
     assert not can_move(South)
     assert can_move(East)
@@ -59,13 +60,7 @@ def test_collision() -> None:
     assert not can_move(South)
     assert not can_move(West)
     assert not can_move(North)
-    for i in range(5):
+    for _ in range(5):
         move(South)
-    for i in range(5):
+    for _ in range(5):
         move(East)
-    print_dense_entity_grounds()
-
-
-test_hat()
-test_harvest()
-test_collision()

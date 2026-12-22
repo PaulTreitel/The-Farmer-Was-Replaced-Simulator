@@ -1,27 +1,16 @@
-import tests.test_utils as utility
+"""Test maze generation, traversal, and treasure harvesting."""
+
+from tests.test_utils import setup_config
 from tfwr.common import East, North, South, West
 from tfwr.sim import *
 
 
-def gen_maze() -> None:
-    utility.test_config(32)
-    till()
-    while get_entity_type() != Entities.Pumpkin:
-        plant(Entities.Pumpkin)
-    for i in range(4):
-        move(East)
-        till()
-        while get_entity_type() != Entities.Pumpkin:
-            plant(Entities.Pumpkin)
-        move(North)
-        till()
-        while get_entity_type() != Entities.Pumpkin:
-            plant(Entities.Pumpkin)
+def test_maze():
+    setup_config(32)
     plant(Entities.Bush)
     use_item(Items.Weird_Substance, 32 * 9)
+    starting = num_items(Items.Gold)
 
-
-def solve_maze() -> None:
     right = {North: East, East: South, South: West, West: North}
     left = {North: West, West: South, South: East, East: North}
     back = {North: South, South: North, East: West, West: East}
@@ -39,6 +28,4 @@ def solve_maze() -> None:
             move(back[dir])
             dir = back[dir]
     harvest()
-
-
-gen_maze()
+    assert num_items(Items.Gold) == starting + 32 * (9**2)

@@ -85,11 +85,10 @@ class Harvester:
         tile = self.farm.current_tile
         self.farm.timer.remove_queue(tile)
         infected = tile.infected
-        plant_type = tile.harvest()
-        if plant_type is None:
+        if tile.entity is None:
             return True
-        item = ENTITY_TO_ITEM[plant_type]
-        mult = self._get_harvest_mult(plant_type)
+        item = ENTITY_TO_ITEM[tile.entity]
+        mult = self._get_harvest_mult(tile.entity)
         companion_mult = self._get_companion_mult(tile.get_companion())
         resources_earned = mult * companion_mult
         if infected:
@@ -98,6 +97,7 @@ class Harvester:
             self.farm.add_item(Items.Weird_Substance, weird_amt)
         else:
             self.farm.add_item(item, resources_earned)
+        tile.harvest()
         return True
 
     def _pumpkin_harvest(self) -> bool:
